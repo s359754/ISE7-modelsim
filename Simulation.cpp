@@ -1,7 +1,7 @@
 #include "Simulation.h"
 
 void Simulation::run(int num) {
-	std::string outputName, inputName, architectureName;
+	std::string outputName, inputName, architectureName, renameCommand, editConstantsCommand;
 	if (num > 0) {
 		inputName = "input_vectors_";
 		inputName.append (std::to_string(num));
@@ -15,8 +15,26 @@ void Simulation::run(int num) {
 		architectureName.append(std::to_string(num));
 		architectureName.append("bit:\n");
 
-		Simulation::generateInputs(num, inputName);
+		Simulation::generateInputs(num, "input_vectors.txt");
+
+		editConstantsCommand = "sed \'s/constant N : natural := [1-9]/constant N : natural := ";
+		editConstantsCommand.append (std::to_string(num));
+		editConstantsCommand.append("/\' \"constants.vhd\" > \"constants_temp.vhd\"");
+		system(editConstantsCommand.data());
+		system("cat constants_temp.vhd > constants.vhd");
+		system("rm constants_temp.vhd");
+
 		system ("source \"/eda/scripts/init_questa_core_prime\" ; vsim -c -do compile.do" );
+
+		renameCommand = "mv input_vectors.txt ";
+		renameCommand.append(inputName);
+		system(renameCommand.data());
+
+		renameCommand = "mv \"output_results.txt\" \"";
+		renameCommand.append(outputName);
+		renameCommand.append("\"");
+		system(renameCommand.data());
+
 		Simulation::testRisultati(architectureName, inputName, outputName);
 	}
 }
@@ -45,10 +63,10 @@ void Simulation::generateInputs(int bits, std::string inputName) {
 	else {
 		std::string binNum,binNum2,command;
 		num_bits = bits;
-		int j = 0;
 		for (int i = 0; i<pow(2.0,num_bits); i++) {
 			binNum = convertToBinary(i,num_bits);
 			for (int j = 0; j<pow(2.0,num_bits); j++) {
+				command = "";
 				command.append(binNum);
 				command.append(" ");
 				binNum2 = convertToBinary(j,num_bits);
@@ -72,9 +90,6 @@ int Simulation::convertToDec(std::string num) {
 	}
 	return out;
 }
-
-
-
 
 void Simulation::testRisultati(std::string architectureName, std::string inputName, std::string outputName) {
 	std::string logName = "log.txt";
