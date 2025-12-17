@@ -2,7 +2,9 @@
 
 void Simulation::run(int num) {
 	std::string outputName, inputName, architectureName, renameCommand, editConstantsCommand;
+
 	if (num > 0) {
+
 		inputName = "input_vectors_";
 		inputName.append (std::to_string(num));
 		inputName.append ("bit.txt");
@@ -36,6 +38,9 @@ void Simulation::run(int num) {
 		system(renameCommand.data());
 
 		Simulation::testRisultati(architectureName, inputName, outputName);
+	}
+	else {
+		std::cout << "Error. number of bits must be greater than zero.\n";
 	}
 }
 
@@ -77,6 +82,7 @@ void Simulation::generateInputs(int bits, std::string inputName) {
 
 		}
 	}
+	outputFile.close();
 	}
 	else std::cout << "Error. File " << inputName << " could not be opened.\n";
 }
@@ -97,13 +103,15 @@ void Simulation::testRisultati(std::string architectureName, std::string inputNa
 
 	int num1,num2,res;
 
-	std::ofstream logFile(logName);
+	std::ofstream logFile;
+	logFile.open(logName,std::ios::app);
 	std::ifstream inputFile(inputName);
 	std::ifstream outputFile(outputName);
 	if (logFile.is_open()) {
 	if (inputFile.is_open()) {
 	if (outputFile.is_open()) {
 		logFile << architectureName;
+		logFile << "\n";
 		int numErrori = 0;
 		while (std::getline(inputFile, line)) {
 			std::getline(outputFile, outline);
@@ -122,6 +130,7 @@ void Simulation::testRisultati(std::string architectureName, std::string inputNa
 			}
 		}
 		if (numErrori == 0) logFile << "Non si sono verificati errori.\n";
+		logFile << "----------------------------------\n\n";
 		outputFile.close();
 		inputFile.close();
 		logFile.close();
